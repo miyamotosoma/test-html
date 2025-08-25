@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハンコ見積もり君</title>
+    <style>
+        * {
+            font-family: serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #5d6d7e;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --text-color: #2c3e50;
+            --text-light: #7f8c8d;
+            --background: #ecf0f1;
+            --white: #ffffff;
+            --border-color: #bdc3c7;
+        }
+
+        body {
+            max-width: 100vw;
+            max-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            background-color: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .main_menu {
+            text-align: center;
+            color: #3f3f3f;
+        }
+
+        .select_stamp {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        .select_button {
+            width: 30vw;
+            height: 25vh;
+            padding: 0;
+            margin: 20px auto;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: white;
+            color: white;
+            border: None;
+            border-radius: 5px;
+            font-size: 22px;
+        }
+
+        .name_stamp .select_button {
+            background-image: url(images/氏名印.png);
+        }
+
+        .square_stamp .select_button {
+            background-image: url(images/角印.png);
+        }
+
+        .select_button p {
+            margin: 0;
+            text-shadow: 1px 0px 10px rgba(0, 0, 0, 1);
+        }
+
+        .form_group {
+            margin-bottom: 20px;
+        }
+
+        .form_group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #3f3f3f;
+        }
+
+        .form_select, .form_input {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .add_cart_button {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .name_stamp_calculator {
+            display: none;
+        }
+
+        .header_section {
+            background-color: #3d3d3d;
+            color: #FFFFFF;
+            width: 100%;
+            height: 9vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .header_navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+            margin: 0;
+            padding: 0 2rem;
+        }
+
+        .header_navigation p {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .back_button {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .back_button_header {
+            background-color: transparent;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+
+        .calculate_button {
+            background-color: #1b5a8d;
+            color: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .result_display {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .square_stamp_calculator {
+            display: none;
+        }
+        
+
+        .estimate_container {
+            display: flex;
+            padding: 40px;
+            gap: 30px;
+            max-width: 100vw;
+            align-items: flex-start;
+        }
+
+        .preview_section {
+            flex: 1;
+            min-width: 400px;
+            height: 500px;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .estimate_section {
+            flex: 1;
+            max-width: 400;
+            height: 500px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .show_cart_button_container {
+            text-align: right;
+        }
+
+        .show_cart_button {
+            background-color: #eb8c1f;
+            color: white;
+            border: none;
+            padding: 30px 105px;
+            border-radius: 5px;
+            margin-top: 20px;
+            margin-right: 30px;
+            font-size: 16px;
+        }
+
+        .cart_screen {
+            display: none;
+        }
+
+        .cart_container {
+            display: flex;
+            padding: 40px;
+            max-width: 100vw;
+            justify-content: center;
+        }
+
+        .cart_section {
+            width: 760px;
+            height: 500px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 選択画面 -->
+        <div class="main_menu">
+            <div class="header_section">
+                <div class="header_navigation">
+                    
+                    <p>ハンコ見積もり君</p>
+                </div>
+            </div>
+            <!-- <h1>ハンコ見積もり君</h1>
+            <p>どちらの印鑑を見積もりますか</p> -->
+            <div class="select_stamp">
+                <div class="name_stamp">
+                    <button class="select_button" onclick="showNameStampCalculator()"><p>氏名印</p></button>
+                </div>
+                <div class="square_stamp">
+                    <button class="select_button" onclick="showSquareStampCalculator()"><p>角印</p></button>
+                </div>
+                <div class="data_stamp">
+                    <button class="select_button" onclick="showDataStampCalculator()"><p>データ印</p></button>
+                </div>
+                <div class="name_stamp">
+                    <button class="select_button" onclick="showNameStampCalculator()"><p>住所判</p></button>
+                </div>
+                <div class="square_stamp">
+                    <button class="select_button" onclick="showSquareStampCalculator()"><p>代表者印</p></button>
+                </div>
+                <div class="data_stamp">
+                    <button class="select_button" onclick="showDataStampCalculator()"><p>風雅印</p></button>
+                </div>
+            </div>
+
+            <div class="show_cart_button_container">
+                <button class="show_cart_button" onclick="toggleFullScreen()" style="margin-right: 20px;">全画面表示</button>
+                <button class="show_cart_button" onclick="showCartScreen()">カートを見る</button>
+            </div>
+        </div>
+
+        <!-- 氏名印見積もり画面 -->
+        <div class="name_stamp_calculator">
+            <div class="header_section">
+                <div class="header_navigation">
+                    <button class="back_button_header" onclick="showMainMenu()">戻る</button>
+                    <p>氏名印見積もり画面</p>
+                </div>
+            </div>
+
+            <!-- <button class="back_button" onclick="showMainMenu()">戻る</button>
+            <h2>氏名印見積もり</h2>
+            <p>氏名印の見積もりを行います</p> -->
+
+            <div class="estimate_container">
+                <div class="preview_section">
+                    <h3>印影プレビュー</h3>
+                    <div class="preview_area">
+                        <p>プレビューエリア<br>（印影プレビューアプリを統合予定）</p>
+                    </div>
+                </div>
+
+                <div class="estimate_section">
+                    <div class="form_group">
+                        <label for="point_select">ポイント数</label>
+                        <select id="point_select" class="form_select">
+                            <option value="70">11pt以下</option>
+                            <option value="80">12pt以下</option>
+                            <option value="90">14pt以下</option>
+                            <option value="110">16pt以下</option>
+                            <option value="160">20pt以下</option>
+                            <option value="170">22pt以下</option>
+                            <option value="210">26pt以下</option>
+                            <option value="260">31pt以下</option>
+                            <option value="320">34pt以下</option>
+                            <option value="420">38pt以下</option>
+                            <option value="470">42pt以下</option>
+                            <option value="600">50pt以下</option>
+                            <option value="800">57pt以下</option>
+                            <option value="1000">64pt以下</option>
+                            <option value="1250">70pt以下</option>
+                            <option value="5000">140pt以下</option>
+                            <option value="7800">175pt以下</option>
+                        </select>
+                    </div>   
+
+                    <div class="form_group">
+                        <label for="char_count">文字数</label>
+                        <input type="number" id="char_count" class="form_input" min="1" placeholder="文字数を入力">
+                    </div>
+
+                    <button class="calculate_button" onclick="calculateNameStamp()">見積もり</button>
+
+                    <div id="result_name" class="result_display">
+                        印鑑のポイント数・文字数を入力してください
+                    </div>
+
+                    <button class="add_cart_button" onclick="addNameStampToCart()">カートに追加</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 角印見積もり画面 -->
+        <div class="square_stamp_calculator">
+            <div class="header_section">
+                <div class="header_navigation">
+                    <button class="back_button_header" onclick="showMainMenu()">戻る</button>
+                    <p>角印見積もり画面</p>
+                </div>
+            </div>
+
+            <!-- <button class="back_button" onclick="showMainMenu()">戻る</button>
+            <h2>角印見積もり</h2>
+            <p>角印の見積もりを行います</p> -->
+
+            <div class="estimate_container">
+                <div class="preview_section">
+                    <h3>印影プレビュー</h3>
+                    <div class="preview_area">
+                        <p>プレビューエリア</p>
+                    </div>
+                </div>
+
+                <div class="estimate_section">
+                    <div class="form_group">
+                        <label for="stamp_type_select">印鑑の種類</label>
+                        <select id="stamp_type_select" class="form_select" onchange="updateSizeOptions()">
+                            <option value="ゴム角印 (赤ゴム)">ゴム角印 (赤ゴム)</option>
+                            <option value="ゴム角印 (耐油)">ゴム角印 (耐油)</option>
+                            <option value="柘角印 (ケースなし)">柘角印 (ケースなし)</option>
+                            <option value="黒水牛角印">黒水牛角印</option>
+                            <option value="白水牛角印">白水牛角印</option>
+                        </select>
+                    </div>
+
+                    <div class="form_group">
+                        <label for="size_select">寸法</label>
+                        <select id="size_select" class="form_select"></select>
+                    </div>
+
+                    <div class="form_group">
+                        <label for="square_char_count">文字数を入力</label>
+                        <input type="number" id="square_char_count" class="form_input" min="1" placeholder="文字数を入力">
+                        <div id="additional_price_info" class="info_text">※13字以上は1文字につき+300円</div>
+                    </div>
+
+                    <button class="calculate_button" onclick="calculateSquareStamp()">見積もり</button>
+            
+                    <div id="result_square" class="result_display">
+                        印鑑の種類・寸法・文字数を入力してください
+                    </div>
+
+                    <button class="add_cart_button" onclick="addSquareStampToCart()">カートに追加</button>
+                </div> 
+            </div>
+        </div>
+
+        <!-- カート画面 -->
+         <div class="cart_screen">
+            <div class="header_section">
+                <div class="header_navigation">
+                    <button class="back_button_header" onclick="showMainMenu()">戻る</button>
+                    <p>カート確認画面</p>
+                </div>
+            </div>
+
+            <div class="cart_container">
+                <div class="cart_section">
+                    <h2>買い物かご</h2>
+
+                    <div id="cart_content">
+                        <p>買い物かごは空です</p>
+                    </div>
+
+                    <div id="cart_total" class="cart_total">
+                    </div>
+                    
+                    <div id="cart_buttons" class="cart_buttons">
+                        <button class="clear_cart_button" onclick="clearCart()" style="display: none;">カートを空にする</button>
+                    </div>
+                </div>
+            </div>
+         </div>
+
+    <!-- スクリプト部分 -->
+    <script>
+        // 表示関連
+        function showMainMenu() {
+            const mainMenu = document.querySelector('.main_menu');
+            const nameStampCalculator = document.querySelector('.name_stamp_calculator')
+            const squareStampCalculator = document.querySelector('.square_stamp_calculator');
+            const cartScreen = document.querySelector('.cart_screen')
+
+            mainMenu.style.display = 'block';
+            nameStampCalculator.style.display = 'none'
+            squareStampCalculator.style.display = 'none'
+            cartScreen.style.display = 'none'
+        }
+
+        function showNameStampCalculator() {
+            const mainMenu = document.querySelector('.main_menu');
+            const nameStampCalculator = document.querySelector('.name_stamp_calculator')
+
+            mainMenu.style.display = 'none';
+            nameStampCalculator.style.display = 'block';
+        }
+
+        function showSquareStampCalculator() {
+            const mainMenu = document.querySelector('.main_menu');
+            const squareStampCalculator = document.querySelector('.square_stamp_calculator');
+            
+            mainMenu.style.display = 'none';
+            squareStampCalculator.style.display = 'block';
+
+            updateSizeOptions();
+        }
+
+        function showCartScreen() {
+            const mainMenu = document.querySelector('.main_menu');
+            const cartScreen = document.querySelector('.cart_screen');
+            
+            mainMenu.style.display = 'none';
+            cartScreen.style.display = 'block';
+    
+            updateCartDisplay();
+        }
+        // 表示関連終了
+
+        let taxRate = 10;
+
+        let cartItems = [];
+
+        let currentNameStampItem = null;
+        let currentSquareStampItem = null;
+
+        //氏名印計算
+        const pointsPriceTable = {
+            "11pt以下": 70,
+            "12pt以下": 80,
+            "14pt以下": 90,
+            "16pt以下": 110,
+            "20pt以下": 160,
+            "22pt以下": 170,
+            "26pt以下": 210,
+            "31pt以下": 260,
+            "34pt以下": 320,
+            "38pt以下": 420,
+            "42pt以下": 470,
+            "50pt以下": 600,
+            "57pt以下": 800,
+            "64pt以下": 1000,
+            "70pt以下": 1250,
+            "140pt以下": 5000,
+            "175pt以下": 7800
+        };
+
+        function calculateNameStamp() {
+            const pointSelect = document.getElementById('point_select');
+            const charCountInput = document.getElementById('char_count');
+            const resultDiv = document.getElementById('result_name');
+            const addButton = document.querySelector('.name_stamp_calculator .add_cart_button')
+            
+            const basePrice = parseInt(pointSelect.value);
+            const charCount = parseInt(charCountInput.value);
+            const pointText = pointSelect.options[pointSelect.selectedIndex].text;
+
+            const totalPrice = basePrice * charCount;
+            const totalPriceTaxIn = Math.floor(totalPrice * (1 + taxRate / 100));
+            resultDiv.innerHTML = `見積もり価格: ${totalPrice.toLocaleString()}円 税込: ${totalPriceTaxIn.toLocaleString()}円`;
+
+            currentNameStampItem = {
+                name: `氏名印 (${pointText}, ${charCount}字)`,
+                price: totalPrice
+            }
+
+            addButton.style.display = 'inline-block';
+        }
+
+        function addNameStampToCart() {
+            if(currentNameStampItem) {
+                cartItems.push({...currentNameStampItem});
+                document.getElementById('result_name').innerHTML = "カートに追加されました";
+                document.querySelector('.name_stamp_calculator .add_cart_button').style.display = 'none';
+
+                setTimeout(() => {calculateNameStamp();}, 3000);
+            }
+            else {
+                document.getElementById('result_name').innerHTML = "まず見積もりを計算してください";
+            }
+        }
+
+        //角印計算
+        const squareStampPriceTable = {
+            "ゴム角印 (赤ゴム)": {
+                "15mm (5.0)角": {"4字迄": 2500, "6字迄": 3100, "9字迄": 4000, "12字迄": 4900},
+                "18mm (6.0)角": {"4字迄": 3000, "6字迄": 3600, "9字迄": 4500, "12字迄": 5400},
+                "21mm (7.0)角": {"4字迄": 3500, "6字迄": 4100, "9字迄": 5000, "12字迄": 5900},
+                "24mm (8.0)角": {"4字迄": 4000, "6字迄": 4600, "9字迄": 5500, "12字迄": 6400},
+                "27mm (9.0)角": {"4字迄": 5000, "6字迄": 5600, "9字迄": 6500, "12字迄": 7400},
+                "30mm (10.0)角": {"4字迄": 5500, "6字迄": 6100, "9字迄": 7000, "12字迄": 7900}
+            },
+            "ゴム角印 (耐油)": {
+                "15mm (5.0)角": {"4字迄": 4000, "6字迄": 4800, "9字迄": 6000, "12字迄": 7200},
+                "18mm (6.0)角": {"4字迄": 4800, "6字迄": 5600, "9字迄": 6800, "12字迄": 8000},
+                "21mm (7.0)角": {"4字迄": 5600, "6字迄": 6400, "9字迄": 7600, "12字迄": 8800},
+                "24mm (8.0)角": {"4字迄": 6400, "6字迄": 7200, "9字迄": 8400, "12字迄": 9600},
+                "27mm (9.0)角": {"4字迄": 8000, "6字迄": 8800, "9字迄": 10000, "12字迄": 11200},
+                "30mm (10.0)角": {"4字迄": 8800, "6字迄": 9600, "9字迄": 10800, "12字迄": 12000}
+            },
+            "柘角印 (ケースなし)": {
+                "15mm (5.0)角": {"4字迄": 10000, "6字迄": 12000, "9字迄": 15000, "12字迄": 18000},
+                "18mm (6.0)角": {"4字迄": 12000, "6字迄": 14000, "9字迄": 17000, "12字迄": 20000},
+                "21mm (7.0)角": {"4字迄": 14000, "6字迄": 16000, "9字迄": 19000, "12字迄": 22000},
+                "24mm (8.0)角": {"4字迄": 16000, "6字迄": 18000, "9字迄": 21000, "12字迄": 24000},
+                "27mm (9.0)角": {"4字迄": 20000, "6字迄": 22000, "9字迄": 25000, "12字迄": 28000},
+                "30mm (10.0)角": {"4字迄": 22000, "6字迄": 24000, "9字迄": 27000, "12字迄": 30000}
+            },
+            "黒水牛角印": {
+                "15mm (5.0)角": {"4字迄": 14000, "6字迄": 17000, "9字迄": 21500, "12字迄": 26000},
+                "18mm (6.0)角": {"4字迄": 16800, "6字迄": 19800, "9字迄": 24300, "12字迄": 28800},
+                "21mm (7.0)角": {"4字迄": 19600, "6字迄": 22600, "9字迄": 27100, "12字迄": 31600},
+                "24mm (8.0)角": {"4字迄": 22400, "6字迄": 25400, "9字迄": 29900, "12字迄": 34400},
+                "27mm (9.0)角": {"4字迄": 28000, "6字迄": 31000, "9字迄": 35500, "12字迄": 40000},
+                "30mm (10.0)角": {"4字迄": 30800, "6字迄": 33800, "9字迄": 38300, "12字迄": 42800}
+            },
+            "白水牛角印": {
+                "15mm (5.0)角": {"4字迄": 21000, "6字迄": 26000, "9字迄": 33500, "12字迄": 41000},
+                "18mm (6.0)角": {"4字迄": 25200, "6字迄": 30200, "9字迄": 37700, "12字迄": 45200},
+                "21mm (7.0)角": {"4字迄": 29400, "6字迄": 34400, "9字迄": 41900, "12字迄": 49400},
+                "24mm (8.0)角": {"4字迄": 33600, "6字迄": 38600, "9字迄": 46100, "12字迄": 53600},
+                "27mm (9.0)角": {"4字迄": 42000, "6字迄": 47000, "9字迄": 54500, "12字迄": 62000},
+                "30mm (10.0)角": {"4字迄": 46200, "6字迄": 51200, "9字迄": 58700, "12字迄": 66200}
+            }
+        };
+
+        function updateSizeOptions() {
+            const stampTypeSelect = document.getElementById('stamp_type_select');
+            const sizeSelect = document.getElementById('size_select');
+            const infoDiv = document.getElementById('additional_price_info');
+
+            const stampType = stampTypeSelect.value;
+            const sizes = Object.keys(squareStampPriceTable[stampType]);
+
+            sizeSelect.innerHTML = '';
+            sizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size;
+                option.textContent = size;
+                sizeSelect.appendChild(option);
+            });
+
+            const additionalPrice = getAdditionalPricePerChar(stampType);
+            infoDiv.textContent = `※13字以上は1文字につき+${additionalPrice}円`;
+        }
+
+        function getSquareStampPrice(stampType, size, charCount) {
+            const sizeData = squareStampPriceTable[stampType][size];
+
+            if(charCount <= 4) return sizeData["4字迄"];
+            if(charCount <= 6) return sizeData["6字迄"];
+            if(charCount <= 9) return sizeData["9字迄"];
+            if(charCount <= 12) return sizeData["12字迄"];
+
+            const basePrice = sizeData["12字迄"];
+            const additionaChars = charCount -12;
+            const additionalPricePerChar = getAdditionalPricePerChar(stampType);
+            
+            return basePrice + (additionalPricePerChar * additionaChars);
+        }
+
+        function getAdditionalPricePerChar(stampType) {
+            if (stampType.includes("赤ゴム")) return 300;
+            if (stampType.includes("耐油")) return 400;
+            if (stampType.includes("柘角印")) return 1000;
+            if (stampType.includes("黒水牛")) return 1500;
+            if (stampType.includes("白水牛")) return 2500;
+            return 300;
+        }
+
+        function calculateSquareStamp() {
+            const stampTypeSelect = document.getElementById('stamp_type_select');
+            const sizeSelect = document.getElementById('size_select');
+            const charCountInput = document.getElementById('square_char_count');
+            const resultDiv = document.getElementById('result_square');
+            const addButton = document.querySelector('.square_stamp_calculator .add_cart_button')
+
+            const stampType = stampTypeSelect.value;
+            const size = sizeSelect.value;
+            const charCount = parseInt(charCountInput.value);
+
+            const totalPrice = getSquareStampPrice(stampType, size, charCount);
+            const totalPriceTaxIn = Math.floor(totalPrice * (1 + taxRate / 100));
+
+            let resultText = `見積もり価格: ${totalPrice.toLocaleString()}円 税込: ${totalPriceTaxIn.toLocaleString()}円`;
+
+            if(charCount > 12) {
+                const base12Price = getSquareStampPrice(stampType, size, 12);
+                const additionalChars = charCount - 12;
+                const additionalCost = totalPrice - base12Price;
+
+                resultText += `<br>(12字まで: ${base12Price.toLocaleString()}円 + 追加${additionalChars}字: ${additionalCost.toLocaleString()})円`;
+            }
+
+            resultDiv.innerHTML = resultText;
+
+            currentSquareStampItem = {
+                name: `${stampType}, ${size}, ${charCount}字`,
+                price: totalPrice
+            };
+
+            addButton.style.display = 'inline-block';
+        }
+
+        function addSquareStampToCart() {
+            if (currentSquareStampItem) {
+                cartItems.push({...currentSquareStampItem});
+                document.getElementById('result_square').innerHTML = "カートに追加されました";
+                document.querySelector('.square_stamp_calculator .add_cart_button').style.display = 'none';
+
+                setTimeout(() => {calculateSquareStamp();}, 3000);
+            }
+            else {
+                document.getElementById('result_square').innerHTML = "まず見積もりを計算してください";
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartContent = document.getElementById('cart_content');
+            const cartTotal = document.getElementById('cart_total');
+            const clearButton = document.querySelector('.clear_cart_button');
+            
+            if (cartItems.length === 0) {
+                cartContent.innerHTML = '<div class="empty_cart">買い物かごは空です</div>';
+                cartTotal.innerHTML = '';
+                clearButton.style.display = 'none';
+                return
+            }
+
+            let total = 0;
+            let cartHTML = '<div class="cart_separator"></div>';
+
+            cartItems.forEach((item, index) => {
+                const PriceTaxIn = Math.floor(item.price * (1 + taxRate / 100));
+                cartHTML += `
+                    <div class="cart_item">
+                        <div class="cart_item_info">
+                            <div class="cart_item_name">${item.name}</div>
+                            <div class="cart_item_price">${item.price.toLocaleString()}円 (税抜) ${PriceTaxIn.toLocaleString()}円 (税込)</div>
+                        </div>
+                        <button class="delete_button" onclick="removeCartItem(${index})">削除</button>
+                    </div>
+                `;
+                total += item.price;
+            });
+
+            const totalPriceTaxIn = Math.floor(total * (1 + taxRate / 100));
+
+            cartContent.innerHTML = cartHTML;
+            cartTotal.innerHTML = `合計金額(税抜): ${total.toLocaleString()}円<br>合計金額(税込): ${totalPriceTaxIn.toLocaleString()}円`;
+        }
+
+        function removeCartItem(index) {
+            if (index >= 0 && index < cartItems.length) {
+            cartItems.splice(index, 1);
+            updateCartDisplay();
+            }
+        }
+
+        function clearCart() {
+            cartItems = [];
+            updateCartDisplay();
+        }
+
+        function enterFullScreen() {
+            const element = document.documentElement;
+
+            if (element.requestFullscreen) {
+                element.requestFullscreen();
+            }
+            else if (element.webkitRequestFullscreen) {
+                element.webkitRequestFullscreen();
+            }
+        }
+
+        function exitFullScreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+            else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        }
+
+        function toggleFullScreen() {
+            if (document.fullscreenElement) {
+                exitFullScreen();
+            }
+            else {
+                enterFullScreen();
+            }
+        }
+
+    </script>
+</body>
+</html>
